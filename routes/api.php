@@ -1,0 +1,67 @@
+<?php
+
+
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\CartController;
+use App\Http\Controllers\UserController;
+use App\Http\Controllers\OrderController;
+use App\Http\Controllers\ProductController;
+use App\Http\Controllers\CategoryController;
+
+Route::get('/user', function (Request $request) {
+    return $request->user();
+})->middleware('auth:sanctum');
+
+Route::post('/register',[UserController::class,'register']);
+Route::post('/login',[UserController::class,'login']);
+Route::post('/logout',[UserController::class,'logout'])->middleware('auth:sanctum');
+Route::post('/deposit',[UserController::class,'deposit'])->middleware('auth:sanctum');
+
+Route::get('/category/show/{id}',[CategoryController::class,'show']);
+Route::get('/category/index',[CategoryController::class,'index']);
+Route::get('/categories/names', [CategoryController::class, 'getNames']);
+Route::get('/product/show/{id}', [ProductController::class, 'show']);
+Route::get('/products', [ProductController::class, 'index']);
+
+Route::middleware(['auth:sanctum','admin'])->prefix('admin')->group(function(){
+    Route::get('index',[UserController::class,'index']);
+    Route::put('users/{id}',[UserController::class,'updateUser']);
+    Route::delete('users/{id}',[UserController::class,'destroy']);
+    Route::put('update/{id}',[CategoryController::class,'update']);
+    Route::post('store',[CategoryController::class,'store']);
+    Route::delete('destroy/{id}',[CategoryController::class,'destroy']);
+    Route::apiResource('products',ProductController::class);
+    Route::patch('/products/{id}/update-stock', [ProductController::class, 'updateStock']);
+    Route::get('orders',[OrderController::class,'allOrders']);
+    Route::put('orders/{id}',[OrderController::class,'updateStatus']);
+    Route::get('balance',[OrderController::class,'getAdminBalance']);
+});
+Route::middleware('auth:sanctum')->group(function(){
+    Route::get('cart',[CartController::class,'index']);
+    Route::post('cart/add/{id}',[CartController::class,'add']);
+    Route::put('cart/apdate/{id}',[CartController::class,'update']);
+    Route::delete('cart/{id}',[CartController::class,'destroy']);
+    Route::put('cart/clear',[CartController::class,'clear']);
+});
+Route::middleware('auth:sanctum')->group(function(){
+    Route::post('chackout',[OrderController::class,'chackout']);
+    Route::post('myOrders',[OrderController::class,'myOrders']);
+    Route::get('my-products',[ProductController::class,'myProducts']);
+    Route::post('vip/subscribe',[UserController::class,'subscribeVip']);
+});
+Route::middleware(['auth:sanctum','vip'])->prefix('vendor')->group(function(){
+    Route::get('categories',[CategoryController::class,'vendorCategories']);
+    Route::get('categories/names',[CategoryController::class,'vendorCategoryNames']);
+    Route::post('categories',[CategoryController::class,'store']);
+    Route::put('categories/{id}',[CategoryController::class,'update']);
+    Route::delete('categories/{id}',[CategoryController::class,'destroy']);
+    Route::get('products',[ProductController::class,'myProducts']);
+    Route::post('products',[ProductController::class,'store']);
+    Route::put('products/{product}',[ProductController::class,'update']);
+    Route::delete('products/{product}',[ProductController::class,'destroy']);
+    Route::patch('products/{id}/update-stock',[ProductController::class,'updateStock']);
+    Route::get('orders',[OrderController::class,'vendorOrders']);
+});
+
+Route::get('products/search',[ProductController::class,'advancedSearch']);
