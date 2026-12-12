@@ -70,6 +70,11 @@ public function scopeFilter( Builder $query, array $filters)
     public function user(){
         return $this->belongsTo(User::class);
     }
+
+    public function gallery()
+    {
+        return $this->hasMany(ProductImage::class)->orderBy('sort_order')->orderBy('id');
+    }
      //
     public function orders(){
         return $this->belongsToMany(Order::class,'order_items')->withPivot('quantity','price_at_purchase')->withTimestamps();
