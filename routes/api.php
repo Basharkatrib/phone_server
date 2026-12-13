@@ -8,6 +8,7 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\DepositController;
 
 Route::get('/user', function (Request $request) {
     return $request->user();
@@ -16,7 +17,6 @@ Route::get('/user', function (Request $request) {
 Route::post('/register',[UserController::class,'register']);
 Route::post('/login',[UserController::class,'login']);
 Route::post('/logout',[UserController::class,'logout'])->middleware('auth:sanctum');
-Route::post('/deposit',[UserController::class,'deposit'])->middleware('auth:sanctum');
 
 Route::get('/category/show/{id}',[CategoryController::class,'show']);
 Route::get('/category/index',[CategoryController::class,'index']);
@@ -36,6 +36,10 @@ Route::middleware(['auth:sanctum','admin'])->prefix('admin')->group(function(){
     Route::get('orders',[OrderController::class,'allOrders']);
     Route::put('orders/{id}',[OrderController::class,'updateStatus']);
     Route::get('balance',[OrderController::class,'getAdminBalance']);
+    // Review deposit requests
+    Route::get('deposits',[DepositController::class,'index']);
+    Route::put('deposits/{id}/approve',[DepositController::class,'approve']);
+    Route::put('deposits/{id}/reject',[DepositController::class,'reject']);
 });
 Route::middleware('auth:sanctum')->group(function(){
     Route::get('cart',[CartController::class,'index']);
@@ -49,6 +53,10 @@ Route::middleware('auth:sanctum')->group(function(){
     Route::post('myOrders',[OrderController::class,'myOrders']);
     Route::get('my-products',[ProductController::class,'myProducts']);
     Route::post('vip/subscribe',[UserController::class,'subscribeVip']);
+    // Balance deposit via Sham Cash (create request + submit transaction + my deposits)
+    Route::get('deposits',[DepositController::class,'myDeposits']);
+    Route::post('deposits',[DepositController::class,'store']);
+    Route::put('deposits/{id}/transaction',[DepositController::class,'submitTransaction']);
 });
 Route::middleware(['auth:sanctum','vip'])->prefix('vendor')->group(function(){
     Route::get('categories',[CategoryController::class,'vendorCategories']);
@@ -62,6 +70,7 @@ Route::middleware(['auth:sanctum','vip'])->prefix('vendor')->group(function(){
     Route::delete('products/{product}',[ProductController::class,'destroy']);
     Route::patch('products/{id}/update-stock',[ProductController::class,'updateStock']);
     Route::get('orders',[OrderController::class,'vendorOrders']);
+    Route::put('orders/{id}',[OrderController::class,'vendorUpdateStatus']);
 });
 
 Route::get('products/search',[ProductController::class,'advancedSearch']);

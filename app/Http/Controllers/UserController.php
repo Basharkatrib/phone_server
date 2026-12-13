@@ -28,7 +28,7 @@ class UserController extends Controller
             'password'    => Hash::make($request->password),
             'isAdmin'     => false,
             'is_vip'      => false,
-            'userBalance' => 10000,
+            'userBalance' => 0,
         ]);
 
         // 3. توليد التوكن فوراً للمستخدم الجديد باستخدام Sanctum
@@ -116,25 +116,6 @@ class UserController extends Controller
         return response()->json([
             'status'  => 'success',
             'message' => 'تم حذف المستخدم وجميع البيانات المرتبطة به بنجاح.'
-        ], 200);
-    }
-
-    public function deposit(Request $request)
-    {
-        $user = \Illuminate\Support\Facades\Auth::user();
-        
-        $request->validate([
-            'amount' => 'required|numeric|min:1'
-        ]);
-
-        $amount = $request->amount;
-        
-        $user->increment('userBalance', $amount);
-
-        return response()->json([
-            'status' => 'success',
-            'message' => 'تم إيداع المبلغ بنجاح',
-            'new_balance' => $user->userBalance
         ], 200);
     }
 

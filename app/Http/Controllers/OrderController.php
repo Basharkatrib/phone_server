@@ -179,6 +179,38 @@ class OrderController extends Controller
             'data'   => $orders,
         ], 200);
     }
+
+    // VIP Partner Vendor - update the status of an order that contains their own products only
+    public function vendorUpdateStatus(Request $request, int $id)
+    {
+        $vendorId = Auth::id();
+
+        $request->validate([
+            'status' => 'required|in:pending,completed,processing,cancelled',
+        ]);
+
+        $order = Order::whereHas('products', function ($query) use ($vendorId) {
+            $query->where('products.user_id', $vendorId);
+        })->find($id);
+
+        if (!$order) {
+            return response()->json([
+                'status'  => false,
+                'message' => 'Order not found or does not contain any of your products.',
+            ], 404);
+        }
+
+        $order->update([
+            'status' => $request->status,
+        ]);
+
+        return response()->json([
+            'status'  => true,
+            'message' => 'Order status updated successfully.',
+            'data'    => $order,
+        ], 200);
+    }
+
     public function updateStatus(Request $request, int $id){
       $order=Order::find($id);
         if (!$order){
