@@ -9,6 +9,9 @@ use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DepositController;
+use App\Http\Controllers\FavoriteController;
+use App\Http\Controllers\ReviewController;
+use App\Http\Controllers\SpecificationController;
 
 Route::get('/user', function (Request $request) {
     return $request->user();
@@ -23,6 +26,8 @@ Route::get('/category/index',[CategoryController::class,'index']);
 Route::get('/categories/names', [CategoryController::class, 'getNames']);
 Route::get('/product/show/{id}', [ProductController::class, 'show']);
 Route::get('/products', [ProductController::class, 'index']);
+Route::get('/specifications', [SpecificationController::class, 'index']);
+Route::get('/products/{id}/reviews', [ReviewController::class, 'index']);
 
 Route::middleware(['auth:sanctum','admin'])->prefix('admin')->group(function(){
     Route::get('index',[UserController::class,'index']);
@@ -40,6 +45,10 @@ Route::middleware(['auth:sanctum','admin'])->prefix('admin')->group(function(){
     Route::get('deposits',[DepositController::class,'index']);
     Route::put('deposits/{id}/approve',[DepositController::class,'approve']);
     Route::put('deposits/{id}/reject',[DepositController::class,'reject']);
+    // Dynamic specifications management
+    Route::post('specifications', [SpecificationController::class, 'store']);
+    Route::put('specifications/{id}', [SpecificationController::class, 'update']);
+    Route::delete('specifications/{id}', [SpecificationController::class, 'destroy']);
 });
 Route::middleware('auth:sanctum')->group(function(){
     Route::get('cart',[CartController::class,'index']);
@@ -57,6 +66,11 @@ Route::middleware('auth:sanctum')->group(function(){
     Route::get('deposits',[DepositController::class,'myDeposits']);
     Route::post('deposits',[DepositController::class,'store']);
     Route::put('deposits/{id}/transaction',[DepositController::class,'submitTransaction']);
+    // Favorites & Reviews
+    Route::get('favorites', [FavoriteController::class, 'index']);
+    Route::post('favorites/toggle/{productId}', [FavoriteController::class, 'toggle']);
+    Route::post('products/{id}/reviews', [ReviewController::class, 'store']);
+    Route::delete('reviews/{id}', [ReviewController::class, 'destroy']);
 });
 Route::middleware(['auth:sanctum','vip'])->prefix('vendor')->group(function(){
     Route::get('categories',[CategoryController::class,'vendorCategories']);

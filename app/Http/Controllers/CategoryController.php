@@ -33,7 +33,7 @@ class CategoryController extends Controller
     public function index()
     {
         $categories = Category::withCount('products')
-            ->with('user:id,name,isAdmin,is_vip')
+            ->with(['user:id,name,isAdmin,is_vip', 'parent:id,name', 'children:id,parent_id,name'])
             ->get();
 
         $categories->map(function ($category) {
@@ -48,6 +48,7 @@ class CategoryController extends Controller
     {
         $categories = Category::where('user_id', auth()->id())
             ->withCount('products')
+            ->with(['parent:id,name', 'children:id,parent_id,name'])
             ->latest()
             ->get();
 
@@ -105,6 +106,7 @@ class CategoryController extends Controller
     {
         $data = $request->validate([
             'name'        => 'required|string|max:255|unique:categories,name',
+            'parent_id'   => 'nullable|exists:categories,id',
             'description' => 'nullable|string',
             'image'       => 'nullable|image|mimes:jpg,png,jpeg,webp|max:2048'
         ], [
@@ -135,6 +137,7 @@ class CategoryController extends Controller
 
         $data = $request->validate([
             'name'        => 'sometimes|required|string|max:255|unique:categories,name,' . $id,
+            'parent_id'   => 'nullable|exists:categories,id|not_in:' . $id,
             'description' => 'nullable|string',
             'image'       => 'nullable|image|mimes:jpg,png,jpeg,webp|max:2048',
         ], [

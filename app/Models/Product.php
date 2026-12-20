@@ -37,6 +37,34 @@ public function scopeFilter( Builder $query, array $filters)
     if (!empty($filters['brand'])) {
         $query->where('brand', $filters['brand']);
     }
+    if (!empty($filters['color'])) {
+        $query->whereHas('variants', function ($q) use ($filters) {
+            $q->where('color', $filters['color']);
+        });
+    }
+    if (!empty($filters['storage'])) {
+        $query->whereHas('variants', function ($q) use ($filters) {
+            $q->where('storage', $filters['storage']);
+        });
+    }
+    if (!empty($filters['ram'])) {
+        $query->whereHas('variants', function ($q) use ($filters) {
+            $q->where('ram', $filters['ram']);
+        });
+    }
+    if (!empty($filters['specs']) && is_array($filters['specs'])) {
+        foreach ($filters['specs'] as $slug => $value) {
+            if ($value === null || $value === '') {
+                continue;
+            }
+            $query->whereHas('specificationValues', function ($q) use ($slug, $value) {
+                $q->where('value', $value)
+                  ->whereHas('specification', function ($sq) use ($slug) {
+                      $sq->where('slug', $slug);
+                  });
+            });
+        }
+    }
     if (!empty($filters['sort_by'])) {
         switch ($filters['sort_by']) {
             case 'price_asc':
@@ -74,6 +102,26 @@ public function scopeFilter( Builder $query, array $filters)
     public function gallery()
     {
         return $this->hasMany(ProductImage::class)->orderBy('sort_order')->orderBy('id');
+    }
+
+    public function variants()
+    {
+        return $this->hasMany(ProductVariant::class);
+    }
+
+    public function specificationValues()
+    {
+        return $this->hasMany(SpecificationValue::class);
+    }
+
+    public function favorites()
+    {
+        return $this->hasMany(Favorite::class);
+    }
+
+    public function reviews()
+    {
+        return $this->hasMany(Review::class);
     }
      //
     public function orders(){

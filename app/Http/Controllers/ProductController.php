@@ -11,7 +11,7 @@ class ProductController extends Controller
 {
     public function index(Request $request)
     {
-        $products = Product::with(['category', 'user:id,name,isAdmin,is_vip', 'gallery'])
+        $products = Product::with(['category.parent', 'user:id,name,isAdmin,is_vip', 'gallery'])
             ->when($request->filled('category_id'), function ($query) use ($request) {
                 $query->where('category_id', $request->category_id);
             })
@@ -151,7 +151,7 @@ class ProductController extends Controller
             'sort_by',
         ]);
 
-        $products = Product::with(['category', 'user:id,name,isAdmin,is_vip', 'gallery'])
+        $products = Product::with(['category.parent', 'user:id,name,isAdmin,is_vip', 'gallery'])
             ->filter($filters)
             ->paginate(12);
 
